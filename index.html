@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calories Predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF4D00;
+            --dark: #0A0A0A;
+            --card-bg: #141414;
+            --border: #2a2a2a;
+            --text-muted: #666;
+            --success: #00FF88;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--dark);
+            color: #fff;
+            font-family: 'Syne', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,77,0,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,77,0,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 1.2rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--primary);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--success);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* HERO */
+        .hero {
+            padding: 4rem 2rem 2rem;
+            text-align: center;
+        }
+
+        .hero-tag {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--primary);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* MAIN CARD */
+        .main-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 600px;
+            width: calc(100% - 2rem);
+        }
+
+        .section-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* INPUTS */
+        .input-group-custom {
+            margin-bottom: 1.25rem;
+        }
+
+        .input-group-custom label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #ccc;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-group-custom label i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .input-group-custom input {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            padding: 0.75rem 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        .input-group-custom input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255,77,0,0.15);
+        }
+
+        .input-group-custom input::placeholder {
+            color: #444;
+        }
+
+        /* RANGE SLIDER */
+        .range-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .range-wrapper input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            outline: none;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+        }
+
+        .range-wrapper input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+
+        .range-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--primary);
+            min-width: 40px;
+            text-align: right;
+        }
+
+        /* BUTTON */
+        .btn-predict {
+            width: 100%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-predict:hover {
+            background: #ff6a2a;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(255,77,0,0.3);
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        .btn-predict.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        /* RESULT */
+        .result-card {
+            background: #0f1f0f;
+            border: 1px solid rgba(0,255,136,0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .result-card.error-card {
+            background: #1f0f0f;
+            border-color: rgba(255,77,0,0.3);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--success);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-card.error-card .result-label {
+            color: var(--primary);
+        }
+
+        .result-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1;
+        }
+
+        .result-value span {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-left: 8px;
+        }
+
+        .result-meta {
+            margin-top: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .meta-item strong {
+            color: #aaa;
+        }
+
+        /* HISTORY */
+        .history-section {
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            width: calc(100% - 2rem);
+        }
+
+        .history-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .history-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .history-item .cal {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* SPINNER */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            text-align: center;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo">⚡ CaloriesAI</div>
+        <div class="status-badge">
+            <div class="status-dot"></div>
+            API ACTIVE
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <div class="hero">
+        <div class="hero-tag">Random Forest Model · R² = 0.86</div>
+        <h1>Predict Your<br><span>Calories</span></h1>
+        <p>Enter your workout data and get an instant calorie prediction powered by Machine Learning.</p>
+    </div>
+
+    <!-- MAIN FORM CARD -->
+    <div class="main-card">
+        <div class="section-label">// Workout Parameters</div>
+
+        <!-- Duration -->
+        <div class="input-group-custom">
+            <label><i class="bi bi-clock"></i> Duration (minutes)</label>
+            <div class="range-wrapper">
+                <input type="range" id="durationRange" min="5" max="300" value="30"
+                       oninput="document.getElementById('duration').value=this.value; document.getElementById('durVal').textContent=this.value">
+                <div class="range-value" id="durVal">30</div>
+            </div>
+            <input type="number" id="duration" placeholder="ex: 30" value="30" min="1"
+                   oninput="document.getElementById('durationRange').value=this.value; document.getElementById('durVal').textContent=this.value">
+        </div>
+
+        <!-- Pulse -->
+        <div class="input-group-custom">
+            <label><i class="bi bi-heart-pulse"></i> Pulse (bpm)</label>
+            <div class="range-wrapper">
+                <input type="range" id="pulseRange" min="60" max="200" value="120"
+                       oninput="document.getElementById('pulse').value=this.value; document.getElementById('pulVal').textContent=this.value">
+                <div class="range-value" id="pulVal">120</div>
+            </div>
+            <input type="number" id="pulse" placeholder="ex: 120" value="120" min="1"
+                   oninput="document.getElementById('pulseRange').value=this.value; document.getElementById('pulVal').textContent=this.value">
+        </div>
+
+        <!-- Maxpulse -->
+        <div class="input-group-custom">
+            <label><i class="bi bi-activity"></i> Max Pulse (bpm)</label>
+            <div class="range-wrapper">
+                <input type="range" id="maxpulseRange" min="60" max="220" value="150"
+                       oninput="document.getElementById('maxpulse').value=this.value; document.getElementById('maxVal').textContent=this.value">
+                <div class="range-value" id="maxVal">150</div>
+            </div>
+            <input type="number" id="maxpulse" placeholder="ex: 150" value="150" min="1"
+                   oninput="document.getElementById('maxpulseRange').value=this.value; document.getElementById('maxVal').textContent=this.value">
+        </div>
+
+        <!-- BUTTON -->
+        <button class="btn-predict" onclick="predict()" id="predictBtn">
+            <span id="btnText">Predict Calories</span>
+            <div class="spinner" id="spinner"></div>
+            <i class="bi bi-arrow-right" id="btnIcon"></i>
+        </button>
+
+        <!-- RESULT -->
+        <div class="result-card" id="resultCard">
+            <div class="result-label" id="resultLabel">// Prediction Result</div>
+            <div class="result-value" id="resultValue">—<span>kcal</span></div>
+            <div class="result-meta" id="resultMeta"></div>
+        </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="history-section" id="historySection" style="display:none">
+        <div class="history-title">// Prediction History</div>
+        <div id="historyList"></div>
+    </div>
+
+    <footer>
+        CaloriesAI · Random Forest Regressor · Flask API · Made with Python & ML
+    </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const history = [];
+
+    async function predict() {
+        const duration  = parseFloat(document.getElementById("duration").value);
+        const pulse     = parseFloat(document.getElementById("pulse").value);
+        const maxpulse  = parseFloat(document.getElementById("maxpulse").value);
+
+        // Validation
+        if (!duration || !pulse || !maxpulse) {
+            showError("Please fill in all fields.");
+            return;
+        }
+        if (pulse >= maxpulse) {
+            showError("Pulse must be less than Max Pulse.");
+            return;
+        }
+
+        // Loading state
+        setLoading(true);
+
+        try {
+            const response = await fetch("/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ Duration: duration, Pulse: pulse, Maxpulse: maxpulse })
+            });
+
+            const data = await response.json();
+
+            if (data.error) {
+                showError(data.error);
+            } else {
+                showResult(data.predicted_calories, duration, pulse, maxpulse);
+                addHistory(data.predicted_calories, duration, pulse, maxpulse);
+            }
+
+        } catch (err) {
+            showError("Erreur : " + err.message);
+        }
+
+        setLoading(false);
+    }
+
+    function showResult(calories, duration, pulse, maxpulse) {
+        const card = document.getElementById("resultCard");
+        card.className = "result-card show";
+        document.getElementById("resultLabel").textContent = "// Prediction Result";
+        document.getElementById("resultLabel").style.color = "var(--success)";
+        document.getElementById("resultValue").innerHTML = `${calories}<span>kcal</span>`;
+        document.getElementById("resultMeta").innerHTML = `
+            <div class="meta-item"><strong>Duration:</strong> ${duration} min</div>
+            <div class="meta-item"><strong>Pulse:</strong> ${pulse} bpm</div>
+            <div class="meta-item"><strong>Max Pulse:</strong> ${maxpulse} bpm</div>
+            <div class="meta-item"><strong>Intensity:</strong> ${(pulse/maxpulse).toFixed(2)}</div>
+        `;
+    }
+
+    function showError(msg) {
+        const card = document.getElementById("resultCard");
+        card.className = "result-card error-card show";
+        document.getElementById("resultLabel").textContent = "// Error";
+        document.getElementById("resultLabel").style.color = "var(--primary)";
+        document.getElementById("resultValue").innerHTML = `<span style="font-size:1rem;color:#ff6a6a">${msg}</span>`;
+        document.getElementById("resultMeta").innerHTML = "";
+    }
+
+    function addHistory(calories, duration, pulse, maxpulse) {
+        history.unshift({ calories, duration, pulse, maxpulse, time: new Date().toLocaleTimeString() });
+        if (history.length > 5) history.pop();
+
+        const section = document.getElementById("historySection");
+        const list    = document.getElementById("historyList");
+        section.style.display = "block";
+
+        list.innerHTML = history.map(h => `
+            <div class="history-item">
+                <span>${h.time} · ${h.duration}min · ${h.pulse}/${h.maxpulse}bpm</span>
+                <span class="cal">${h.calories} kcal</span>
+            </div>
+        `).join("");
+    }
+
+    function setLoading(state) {
+        const btn     = document.getElementById("predictBtn");
+        const spinner = document.getElementById("spinner");
+        const icon    = document.getElementById("btnIcon");
+        const text    = document.getElementById("btnText");
+
+        if (state) {
+            btn.classList.add("loading");
+            spinner.style.display = "block";
+            icon.style.display    = "none";
+            text.textContent      = "Predicting...";
+        } else {
+            btn.classList.remove("loading");
+            spinner.style.display = "none";
+            icon.style.display    = "inline";
+            text.textContent      = "Predict Calories";
+        }
+    }
+
+    // Allow Enter key
+    document.addEventListener("keydown", e => {
+        if (e.key === "Enter") predict();
+    });
+</script>
+</body>
+</html>
